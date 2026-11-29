@@ -52,6 +52,8 @@ Codex에서처럼 **로컬 앱을 옆 패널에서 보면서** UI를 고친다. 
 
 **다음 시작점:** 실기기에는 이 웹 자산이 포함된 App 스킴 빌드를 iPhone에 설치해야 Watch에 반영된다. Watch 시작·종료, Watch Supabase, 원격 푸시, Dynamic Island 전용 UI, Android는 시작하지 않음.
 
+**완료 (이어지는 활동 표시 · 2026-11-12 · 이 병합으로 main 반영):** 오늘 화면의 하단 막대에만 보이던, 이전 날짜에 시작해 아직 끝나지 않은 활동을 시간표 「이어지는 활동」에도 보여 준다. 기록 순서는 시작 날짜·시각이고, 원본 날짜와 저장 내용은 바꾸지 않는다. 이미 끝난 기록과, 다음 기록으로 종료가 추론된 예전 방식 활동은 오늘로 끌어오지 않는다. Classic/Life 전환은 유지. 실계정·스키마 변경 없음. 브랜치 시점 검사: `npm test` 647 pass / 7 skip · `npm run build` · sandbox에서 날짜를 전날로 옮긴 뒤 오늘 시간표에 표시 확인(Classic·Life, 375·1280). 당시 Pages 배포는 없었다.
+
 **완료 (Watch 1차 표시 · 2026-11-12 · [PR #55](https://github.com/h3clo/hazeflow/pull/55) · Pages [43058132216](https://github.com/h3clo/hazeflow/actions/runs/43058132216) success):** iPhone Live Activity와 같은 대표 활동 스냅샷 하나만 Watch에 보여 준다. 경과 시간은 Watch가 시작 시각으로 계산한다. 연결이 끊기면 마지막 확인 시각과 그때의 경과를 멈추고, 진행 중인 것처럼 계속 세지 않는다. 활동이 없으면 「진행 중인 활동 없음」. Watch 저장소·로그인·알림 재예약·시작/종료는 없다. 가상 제목 「연습 활동」만 테스트에 사용. watchOS 27.2 Series 12 46mm에서 `HazeWatchTests` 4건·`HazeWatchUITests` 3건 통과. iPhone 17에서 `N1SmokeUITests` 2건·`N2ActivityUITests` 3건·N3 1건 통과. `npm test` 639 pass / 7 skip. **실제 Watch, 페어링된 시뮬레이터의 WCSession 전달, iPhone 13은 미검증.** 상세 [native-watch-prep.md](native-watch-prep.md).
 
 **다음 시작점:** Watch에서 활동을 시작·종료하는 기능은 별도 승인 전 착수하지 않는다. 이어서 진행이면 작업 대기열 P0의 미완료 항목부터 본다. 원격 푸시, Dynamic Island 전용 UI, Android는 시작하지 않음. 실제 배너·잠금 화면·실제 Watch는 미검증이며 사용자에게 확인을 요청하지 않는다.
