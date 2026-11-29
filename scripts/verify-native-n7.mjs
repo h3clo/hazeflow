@@ -29,13 +29,16 @@ if (!view.includes('동기화 대기') || !snapshot.includes('phase == "pending"
 if (!view.includes('timerInterval')) fail.push('connected elapsed time must use the start instant');
 if (!plugin.includes('HazeWatchRelay.shared.publish')) fail.push('watch must reuse the Live Activity payload');
 if (!relay.includes('updateApplicationContext')) fail.push('phone must send one latest snapshot');
-if (!relay.includes('didReceiveMessage') || !snapshot.includes('hazeWatchIsRefreshRequest')) fail.push('watch must be able to ask for a fresh snapshot');
+if (!relay.includes('didReceiveMessage') || !relay.includes('didReceiveUserInfo') || !snapshot.includes('hazeWatchIsRefreshRequest')) fail.push('watch must be able to ask for a fresh snapshot');
+if (!relay.includes('send-failed') || !snapshot.includes('hazeWatchRelayPlan')) fail.push('a failed watch send must be retried');
+if (!session.includes('transferUserInfo')) fail.push('an unreachable watch must still queue a snapshot request');
 if (!read('app.js').includes('recordStorage.subscribe') || !read('app.js').match(/subscribe[\s\S]{0,240}publishLiveActivity/)) fail.push('remote activity changes must refresh the watch');
 if (!read('live-activity.js').includes('listenForLiveActivityRefresh')) fail.push('phone must answer a watch refresh');
 const app = read('app.js');
 const accountSwitch = app.slice(app.indexOf('async function switchAccount'), app.indexOf('async function cloudContext'));
 if (!accountSwitch.includes('watchGate.hold()') || accountSwitch.indexOf('watchGate.hold()') > accountSwitch.indexOf('key=nextKey')) fail.push('account switch must clear the watch before loading the next account');
-if (!accountSwitch.includes('watchGate.release(')) fail.push('the loaded account must refresh the watch');
+if (accountSwitch.includes('watchGate.release(')) fail.push('account switch must not publish before remote sync');
+if (!read('account.js').includes('await onWatchSettled()') || !app.includes('refreshWatchAfterSync')) fail.push('watch refresh must follow a phone sync');
 if (!app.includes('watchGate.hold()') || !app.includes('if(!watchGate.isReady())')) fail.push('startup must not publish a snapshot before the account is ready');
 if (!read('ios/App/App/HazeLiveActivityPlugin.swift').includes('phase: "pending"')) fail.push('pending snapshot must not look like a finished activity');
 if (watchTree.includes('UNUserNotificationCenter') || relay.includes('UNUserNotificationCenter')) fail.push('watch must not schedule notifications');

@@ -48,5 +48,8 @@ final class HazeWatchSnapshotTests: XCTestCase {
         let waiting = hazeWatchMessage(from: ["active": false, "phase": "pending", "sentAt": "2026-11-12T00:10:00Z"])
         XCTAssertEqual(waiting?.phase, "pending")
         XCTAssertEqual(waiting?.title, "")
+        XCTAssertEqual(hazeWatchRelayPlan(activated: false, failed: false, attempt: 0), .waitForActivation)
+        XCTAssertEqual(hazeWatchRelayPlan(activated: true, failed: true, attempt: 0), .retry)
+        XCTAssertEqual(hazeWatchRelayPlan(activated: true, failed: true, attempt: 3), .stop)
     }
 }

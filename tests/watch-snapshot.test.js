@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyState} from '../domain.js';
 import {setPrimaryPreference} from '../activity-primary.js';
-import {createWatchSnapshotGate} from '../watch-snapshot.js';
+import {createWatchSnapshotGate,refreshWatchAfterSync} from '../watch-snapshot.js';
 
 const now=new Date('2026-11-12T10:00:00');
 
@@ -98,4 +98,37 @@ test('다시 연결되면 준비 상태에 맞는 스냅샷만 답한다',()=>{
  assert.equal(sent[0].phase,'pending');
  assert.equal(sent.at(-1).recordId,'current');
  assert.equal(sent.some(item=>item.recordId==='old'),false);
+});
+
+test('서버 동기화 전의 로컬 상태는 ready 스냅샷이 되지 않는다',()=>{
+ const {sent,gate:watch}=gate();
+ const held=watch.hold();
+ watch.publish(activity('stale','이전 로컬'),'stale',now);
+ watch.release(activity('remote','연습 활동'),'remote',now,held.ticket);
+ assert.deepEqual(sent.filter(item=>item.phase==='ready').map(item=>item.recordId),['remote']);
+});
+
+test('늦은 계정 활성화는 이미 동기화된 스냅샷을 덮지 않는다',()=>{
+ const {sent,gate:watch}=gate();
+ const first=watch.hold();
+ const second=watch.hold();
+ watch.release(activity('remote','연습 활동'),'remote',now,second.ticket);
+ assert.equal(watch.release(activity('stale','이전 로컬'),'stale',now,first.ticket),null);
+ assert.equal(sent.filter(item=>item.phase==='ready').length,1);
+ assert.equal(sent.at(-1).recordId,'remote');
+});
+
+test('Watch 요청은 서버 동기화 뒤에만 현재 스냅샷을 보낸다',async()=>{
+ const calls=[];
+ let state=activity('old','이전 로컬');
+ const result=await refreshWatchAfterSync({
+  sync:async()=>{calls.push('sync');state=activity('remote','연습 활동');},
+  publish:async()=>{calls.push(state.logs[0].id);},
+  ready:()=>true
+ });
+ assert.deepEqual(calls,['sync','remote']);
+ assert.equal(result.published,true);
+ const waiting=await refreshWatchAfterSync({sync:async()=>{calls.push('sync-again')},publish:async()=>{calls.push('publish')},ready:()=>false});
+ assert.equal(waiting.published,false);
+ assert.equal(calls.includes('publish'),false);
 });

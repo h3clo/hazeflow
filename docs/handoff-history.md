@@ -2,6 +2,13 @@
 
 이 문서는 `docs/PROJECT_GUIDE.md`의 토큰 효율화를 위해 분리된 과거 인수인계 이력입니다.
 
+### 2026-11-12 Cursor · Watch 동기화 실패 경로
+
+- Mac 활동이 Watch에 빠지던 코드 경로는 두 가지다. iPhone이 Supabase 동기화 전에 로컬 상태를 ready(활동 없음)로 보낼 수 있고, `updateApplicationContext` 실패는 버려졌다. Watch snapshot 요청은 메모리만 다시 보냈고, iPhone이 도달 불가면 요청 자체를 보내지 않았다.
+- 이제 동기화가 끝난 뒤에만 ready 스냅샷을 보낸다. 이전 계정 활성화의 release는 무시한다. Watch 요청·앱 복귀는 iPhone에서 동기화 후 다시 보낸다. 전송 실패는 세 번까지 재시도하고, 도달 불가 요청은 `transferUserInfo`로 남긴다.
+- `npm test` 655 pass / 7 skip. 실제 iPhone·Watch WCSession은 미검증. 기록·Supabase 스키마는 변경하지 않음.
+- iPhone 앱을 연 뒤에야 새 Mac 활동이 Watch로 나간다. Watch만 열면 마지막 스냅샷만 보이고, 두 앱을 모두 닫으면 새 동기화는 없다.
+
 ### 2026-11-12 Cursor · Watch 스냅샷 계정 경계
 
 - 앱은 계정 확인 전에 대표 활동을 보내지 않고 `pending`만 보낸다. 계정 전환·로그아웃도 먼저 `pending`으로 이전 활동을 지운 뒤, 새 기록이 로드되면 그 계정의 스냅샷을 보낸다. 시작·종료·대표 변경과 동기화 저장은 준비가 끝난 뒤에 다시 보낸다.

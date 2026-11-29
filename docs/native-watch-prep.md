@@ -12,7 +12,9 @@ Watch는 iPhone Live Activity와 같은 대표 활동 스냅샷 하나만 보여
 
 ## 전달
 
-iPhone `HazeWatchRelay`가 Live Activity에 넘기는 페이로드 하나를 `updateApplicationContext`로 바꾼다. 계정 확인이 끝나기 전에는 `phase: pending`만 보내 이전 계정 활동을 지우고, Watch는 「동기화 대기」로 보여 준다. 연결이 없으면 그 대기를 「iPhone과 연결되지 않음」으로 보여 주며 경과를 세지 않는다. 계정 기록이 로드되거나 동기화되면 대표 활동을 다시 보낸다. 대표 활동이 없으면 「진행 중인 활동 없음」이다. Mac에서 시작한 활동이 iPhone 동기화로 들어오면 같은 스냅샷을 다시 보낸다. Watch가 열리거나 다시 연결되면 `snapshot` 요청을 보내고, iPhone은 준비된 계정의 대표 활동으로만 답한다. 실패해도 웹 저장과 Live Activity는 그대로다. Watch의 `UserDefaults`(`haze-watch-last-phone-message`)는 마지막 전화 메시지(이름, 시작 시각, 확인 시각, 진행 여부)만 남겨 재실행 때 마지막 상태를 구분한다. 두 번째 활동 DB가 아니다.
+iPhone `HazeWatchRelay`가 Live Activity에 넘기는 페이로드 하나를 `updateApplicationContext`로 바꾼다. 계정 확인과 그 계정의 Supabase 동기화가 끝나기 전에는 `phase: pending`만 보낸다. Watch는 그때 「동기화 대기」다. 동기화가 끝난 뒤의 대표 활동만 ready로 보낸다. 활동이 없으면 「진행 중인 활동 없음」이다. 연결이 없으면 「iPhone과 연결되지 않음」이고 경과는 멈추며, 요청은 `transferUserInfo`로 남긴다. 전송이 실패하면 같은 스냅샷을 최대 세 번 다시 보낸다. 로그에는 단계와 성공 여부만 남기고 활동 제목은 남기지 않는다.
+
+Watch의 snapshot 요청은 iPhone 앱의 JS가 실행 중일 때만 Supabase를 다시 받고 스냅샷을 갱신한다. Watch는 서버에 직접 연결하지 않는다. iPhone 프로세스가 없으면 마지막 스냅샷만 보인다. 실패해도 웹 저장과 Live Activity는 그대로다. Watch의 `UserDefaults`(`haze-watch-last-phone-message`)는 마지막 전화 메시지(이름, 시작 시각, 확인 시각, 진행 여부)만 남겨 재실행 때 마지막 상태를 구분한다. 두 번째 활동 DB가 아니다.
 
 ## 하지 않는 일
 

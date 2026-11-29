@@ -42,6 +42,12 @@ Codex에서처럼 **로컬 앱을 옆 패널에서 보면서** UI를 고친다. 
 
 사용자가 불편함을 말하면 AI가 실제 사용 시나리오를 분석해 **권장 기본안과 검증 방법을 먼저 제시**한다. 반복적인 선택 질문으로 UX 결정을 떠넘기지 않는다. 기존 제품·데이터·UI 변경 경계는 유지한다. 상세 규칙은 [AGENTS.md](../AGENTS.md), 운동 합의는 [WORKOUT_UX.md](WORKOUT_UX.md).
 
+## 현재 상태 · 2026-11-15
+
+**제품 v0.1 개발 일시 중단.** 지금은 통합 설계와 문서 정리를 진행한다. 아래 과거 개발 큐·자율 병합 안내는 개발 재개 지시가 아니다. 최신 사용자 요청에 따라 적용한다.
+
+원격·로컬 차이, 미커밋 작업과 현재 검증 범위는 [PROJECT_STATUS](PROJECT_STATUS.md)를 기준으로 한다. 기존 Watch 관련 코드 변경은 보존했다. 재개 시 이 상태와 관련 diff부터 인수한다.
+
 ## 현재 시작점
 
 **큐 진행:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md). 완료 즉시 다음. **일반 기능은 AGENTS.md 자율 병합·배포 조건 충족 시 병합·Pages까지.** 실계정 데이터 삭제·비가역 마이그레이션·PR F 물질화·유료 가입·Apple 계정 인증만 사전 승인. 계획된 iOS 작업은 사용자 확인 없이 자동 검증 후 진행한다.
@@ -50,7 +56,9 @@ Codex에서처럼 **로컬 앱을 옆 패널에서 보면서** UI를 고친다. 
 
 **완료 (Watch 스냅샷 계정 경계 · 2026-11-12 · [PR #59](https://github.com/h3clo/hazeflow/pull/59) · Pages [43082196707](https://github.com/h3clo/hazeflow/actions/runs/43082196707) success):** 계정 확인 전에는 `phase: pending`만 보내 이전 활동을 지운다. 로드·동기화·대표 활동 변경 뒤에 현재 계정의 스냅샷을 다시 보낸다. Watch는 「동기화 대기」, 「진행 중인 활동 없음」, 「iPhone과 연결되지 않음」을 구분한다. `npm test` 652 pass / 7 skip. iPhone 시뮬레이터 앱 번들 `app-DFu1dgLW.js`에 `watch-snapshot:` 확인. watchOS 27.2 Series 12 46mm `HazeWatchTests` 4건·`HazeWatchUITests` 5건 통과. **실제 iPhone·Watch의 WCSession 전달은 미검증.** 기기 시계 보정·Watch Supabase·기존 기록 수정은 하지 않음.
 
-**다음 시작점:** 실기기에는 이 웹 자산이 포함된 App 스킴 빌드를 iPhone에 설치해야 Watch에 반영된다. Watch 시작·종료, Watch Supabase, 원격 푸시, Dynamic Island 전용 UI, Android는 시작하지 않음.
+**완료 (Watch 동기화 경로 · 2026-11-12):** Mac 활동은 iPhone JS가 Supabase를 받은 뒤에만 Watch로 나간다. 동기화 전 로컬 상태를 ready로 보내지 않고, 늦은 계정 활성화가 그 스냅샷을 덮지 않는다. Watch 요청은 iPhone이 살아 있을 때 동기화 후 다시 보낸다. iPhone이 꺼져 있으면 Watch는 서버를 받지 못한다. `npm test` 655 pass / 7 skip. **실제 WCSession 전달은 미검증.**
+
+**다음 시작점:** 실기기에는 이 수정이 포함된 App 스킴 빌드를 iPhone에 설치해야 한다. Watch만 열어서 새 Mac 활동을 받는 구조는 아니다. Watch 시작·종료, Watch Supabase, 원격 푸시, Dynamic Island 전용 UI, Android는 시작하지 않음.
 
 **완료 (이어지는 활동 표시 · 2026-11-12 · 이 병합으로 main 반영):** 오늘 화면의 하단 막대에만 보이던, 이전 날짜에 시작해 아직 끝나지 않은 활동을 시간표 「이어지는 활동」에도 보여 준다. 기록 순서는 시작 날짜·시각이고, 원본 날짜와 저장 내용은 바꾸지 않는다. 이미 끝난 기록과, 다음 기록으로 종료가 추론된 예전 방식 활동은 오늘로 끌어오지 않는다. Classic/Life 전환은 유지. 실계정·스키마 변경 없음. 브랜치 시점 검사: `npm test` 647 pass / 7 skip · `npm run build` · sandbox에서 날짜를 전날로 옮긴 뒤 오늘 시간표에 표시 확인(Classic·Life, 375·1280). 당시 Pages 배포는 없었다.
 

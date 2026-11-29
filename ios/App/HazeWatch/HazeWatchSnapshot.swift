@@ -50,6 +50,20 @@ func hazeWatchIsRefreshRequest(_ message: [String: Any]) -> Bool {
     (message["request"] as? String) == "snapshot"
 }
 
+enum HazeWatchRelayPlan: Equatable {
+    case send
+    case waitForActivation
+    case retry
+    case stop
+}
+
+func hazeWatchRelayPlan(activated: Bool, failed: Bool, attempt: Int) -> HazeWatchRelayPlan {
+    if !activated { return .waitForActivation }
+    if !failed { return .send }
+    if attempt < 3 { return .retry }
+    return .stop
+}
+
 func hazeWatchPresentation(message: HazeWatchMessage?, reachable: Bool) -> HazeWatchPresentation {
     guard let message else { return reachable ? .checking : .waiting }
     if message.phase == "pending" { return reachable ? .syncing : .disconnected }
