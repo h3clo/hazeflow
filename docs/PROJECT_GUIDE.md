@@ -40,6 +40,12 @@ Codex에서처럼 **로컬 앱을 옆 패널에서 보면서** UI를 고친다. 
 
 사용자가 불편함을 말하면 AI가 실제 사용 시나리오를 분석해 **권장 기본안과 검증 방법을 먼저 제시**한다. 반복적인 선택 질문으로 UX 결정을 떠넘기지 않는다. 기존 제품·데이터·UI 변경 경계는 유지한다. 상세 규칙은 [AGENTS.md](../AGENTS.md), 운동 합의는 [WORKOUT_UX.md](WORKOUT_UX.md).
 
+## 현재 상태 · 2026-11-15
+
+**제품 v0.1 개발 일시 중단.** 지금은 통합 설계와 문서 정리를 진행한다. 아래 과거 개발 큐·자율 병합 안내는 개발 재개 지시가 아니다. 최신 사용자 요청에 따라 적용한다.
+
+원격·로컬 차이, 미커밋 작업과 현재 검증 범위는 [PROJECT_STATUS](PROJECT_STATUS.md)를 기준으로 한다. 기존 Watch 관련 코드 변경은 보존했다. 재개 시 이 상태와 관련 diff부터 인수한다.
+
 ## 현재 시작점
 
 **큐 진행:** [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md). 완료 즉시 다음. **일반 기능은 AGENTS.md 자율 병합·배포 조건 충족 시 병합·Pages까지.** 실계정 데이터 삭제·비가역 마이그레이션·PR F 물질화·유료 가입·Apple 계정 인증만 사전 승인. 계획된 iOS 작업은 사용자 확인 없이 자동 검증 후 진행한다.
@@ -48,7 +54,9 @@ Codex에서처럼 **로컬 앱을 옆 패널에서 보면서** UI를 고친다. 
 
 **완료 (Watch 스냅샷 계정 경계 · 2026-11-12 · [PR #59](https://github.com/h3clo/hazeflow/pull/59) · Pages [43082196707](https://github.com/h3clo/hazeflow/actions/runs/43082196707) success):** 계정 확인 전에는 `phase: pending`만 보내 이전 활동을 지운다. 로드·동기화·대표 활동 변경 뒤에 현재 계정의 스냅샷을 다시 보낸다. Watch는 「동기화 대기」, 「진행 중인 활동 없음」, 「iPhone과 연결되지 않음」을 구분한다. `npm test` 652 pass / 7 skip. iPhone 시뮬레이터 앱 번들 `app-DFu1dgLW.js`에 `watch-snapshot:` 확인. watchOS 27.2 Series 12 46mm `HazeWatchTests` 4건·`HazeWatchUITests` 5건 통과. **실제 iPhone·Watch의 WCSession 전달은 미검증.** 기기 시계 보정·Watch Supabase·기존 기록 수정은 하지 않음.
 
-**다음 시작점:** 실기기에는 이 웹 자산이 포함된 App 스킴 빌드를 iPhone에 설치해야 Watch에 반영된다. Watch 시작·종료, Watch Supabase, 원격 푸시, Dynamic Island 전용 UI, Android는 시작하지 않음.
+**완료 (Watch 동기화 경로 · 2026-11-12):** Mac 활동은 iPhone JS가 Supabase를 받은 뒤에만 Watch로 나간다. 동기화 전 로컬 상태를 ready로 보내지 않고, 늦은 계정 활성화가 그 스냅샷을 덮지 않는다. Watch 요청은 iPhone이 살아 있을 때 동기화 후 다시 보낸다. iPhone이 꺼져 있으면 Watch는 서버를 받지 못한다. `npm test` 655 pass / 7 skip. **실제 WCSession 전달은 미검증.**
+
+**다음 시작점:** 실기기에는 이 수정이 포함된 App 스킴 빌드를 iPhone에 설치해야 한다. Watch만 열어서 새 Mac 활동을 받는 구조는 아니다. Watch 시작·종료, Watch Supabase, 원격 푸시, Dynamic Island 전용 UI, Android는 시작하지 않음.
 
 **완료 (Watch 1차 표시 · 2026-11-12 · [PR #55](https://github.com/h3clo/hazeflow/pull/55) · Pages [43058132216](https://github.com/h3clo/hazeflow/actions/runs/43058132216) success):** iPhone Live Activity와 같은 대표 활동 스냅샷 하나만 Watch에 보여 준다. 경과 시간은 Watch가 시작 시각으로 계산한다. 연결이 끊기면 마지막 확인 시각과 그때의 경과를 멈추고, 진행 중인 것처럼 계속 세지 않는다. 활동이 없으면 「진행 중인 활동 없음」. Watch 저장소·로그인·알림 재예약·시작/종료는 없다. 가상 제목 「연습 활동」만 테스트에 사용. watchOS 27.2 Series 12 46mm에서 `HazeWatchTests` 4건·`HazeWatchUITests` 3건 통과. iPhone 17에서 `N1SmokeUITests` 2건·`N2ActivityUITests` 3건·N3 1건 통과. `npm test` 639 pass / 7 skip. **실제 Watch, 페어링된 시뮬레이터의 WCSession 전달, iPhone 13은 미검증.** 상세 [native-watch-prep.md](native-watch-prep.md).
 

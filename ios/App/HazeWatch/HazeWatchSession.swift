@@ -1,4 +1,5 @@
 import Foundation
+import os
 import WatchConnectivity
 
 /// Shows the phone's latest primary-activity snapshot. It does not store records or schedule alerts.
@@ -98,6 +99,7 @@ enum HazeWatchStore {
 final class HazeWatchPhoneSession: NSObject, WCSessionDelegate {
     static let shared = HazeWatchPhoneSession()
     private weak var model: HazeWatchModel?
+    private let logger = Logger(subsystem: "io.h3clo.hazeflow.watch", category: "watch-session")
 
     func start(model: HazeWatchModel) {
         self.model = model
@@ -130,7 +132,19 @@ final class HazeWatchPhoneSession: NSObject, WCSessionDelegate {
     func requestSnapshot() {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
-        guard session.activationState == .activated, session.isReachable else { return }
-        session.sendMessage(["request": "snapshot"], replyHandler: nil, errorHandler: { _ in })
+        guard session.activationState == .activated else {
+            logger.info("watch-request wait-activation")
+            return
+        }
+        let ask: [String: Any] = ["request": "snapshot"]
+        if session.isReachable {
+            session.sendMessage(ask, replyHandler: nil, errorHandler: { error in
+                self.logger.error("watch-request message-failed code=\((error as NSError).code, privacy: .public)")
+                session.transferUserInfo(ask)
+            })
+            return
+        }
+        logger.info("watch-request unreachable transfer-queued")
+        session.transferUserInfo(ask)
     }
 }

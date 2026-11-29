@@ -9,7 +9,7 @@ import {createSyncEngine} from './sync-engine.js';
 import {conflictTitle} from './sync-state.js';
 
 const phases={local:'이 기기에 저장 중',loading:'로그인 확인 중',pending:'동기화 대기',syncing:'동기화 중',synced:'동기화 완료',photos:'기록 동기화 완료 · 사진 확인 필요',offline:'오프라인 · 기기에 저장됨',error:'동기화 재시도 필요',conflict:'같은 기록의 수정 내용 확인 필요',unconfigured:'계정 연결 준비 중'};
-export function createAccount({config,sandbox,cloudFactory=makeCloud,esc,switchAccount,getContext,importGuest,hasGuest,notify}){
+export function createAccount({config,sandbox,cloudFactory=makeCloud,esc,switchAccount,getContext,importGuest,hasGuest,notify,onWatchSettled=async()=>{}}){
  const $=s=>document.querySelector(s);let auth=config?cloudFactory(config):null,user=null,engine=null,unsubscribe=null,interval=null,version=0,current={phase:config?'loading':'unconfigured',conflicts:[]};
  const redirect=Capacitor.isNativePlatform()?new URL(nativeAuthRedirect):new URL(import.meta.env.BASE_URL,location.origin);if(sandbox)redirect.searchParams.set('sandbox','1');const login=auth?createPasswordAuth({client:auth.client,sessionStore:auth.sessionStore,redirectTo:redirect.href}):null;
  const exchangedCodes=new Set();async function handleAuthUrl(url){const code=nativeAuthCode(url);if(!code||!auth||exchangedCodes.has(code))return;exchangedCodes.add(code);const {error}=await auth.client.auth.exchangeCodeForSession(code);if(error){exchangedCodes.delete(code);notify('로그인 링크가 만료됐거나 요청한 기기가 달라요. 이 앱에서 메일을 다시 요청해주세요.')}}
@@ -26,10 +26,10 @@ export function createAccount({config,sandbox,cloudFactory=makeCloud,esc,switchA
  async function activate(session){
   const next=session?.user||null;if(next?.id===user?.id&&engine){user=next;if(engine)engine.schedule(0);return}
   const token=++version;engine?.stop();engine=null;unsubscribe?.();unsubscribe=null;clearInterval(interval);user=next;current={phase:user?'syncing':'local',conflicts:[]};
-  await switchAccount(user?.id||null);if(token!==version)return;paint();if(!user)return;
-  let context;try{context=await getContext()}catch(error){if(token===version){current={phase:'error',conflicts:[],error:'동기화 저장소를 열지 못했어요. '+error.message};paint()}return}if(token!==version){context.storage.close?.();return}const transport=cloudTransport(auth.client,user.id,sandbox?'sandbox':'main');
+  await switchAccount(user?.id||null);if(token!==version)return;paint();if(!user){await onWatchSettled();return}
+  let context;try{context=await getContext()}catch(error){if(token===version){current={phase:'error',conflicts:[],error:'동기화 저장소를 열지 못했어요. '+error.message};paint();await onWatchSettled()}return}if(token!==version){context.storage.close?.();return}const transport=cloudTransport(auth.client,user.id,sandbox?'sandbox':'main');
   engine=createSyncEngine({...context,transport,onStatus(status){if(version!==token)return;current=status;paint()},online:()=>navigator.onLine});
-  unsubscribe=transport.subscribe(()=>engine?.schedule(200));interval=setInterval(()=>{if(document.visibilityState==='visible')engine?.schedule(0)},30000);await engine.sync();
+  unsubscribe=transport.subscribe(()=>engine?.schedule(200));interval=setInterval(()=>{if(document.visibilityState==='visible')engine?.schedule(0)},30000);await engine.sync();if(token!==version)return;await onWatchSettled();
  }
  async function start(){paint();if(!auth)return;auth.client.auth.onAuthStateChange((event,session)=>{// Supabase owns session persistence; replayed events from other tabs must not rewrite its current session.
 if(event==='PASSWORD_RECOVERY')login.setMode('password',session?.user?.email||'');if(event==='SIGNED_OUT')login.setMode('login','');setTimeout(async()=>{await activate(session);if(event==='PASSWORD_RECOVERY'){panel();if(!$('#account-panel').open)$('#account-panel').showModal()}},0)});const {data,error}=await auth.client.auth.getSession();if(error){current={phase:'error',error:'로그인을 확인하지 못했어요. 다시 로그인해주세요.'};paint();return}await activate(data.session);if(!data.session){current={phase:'local',conflicts:[]};paint()}}
