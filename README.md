@@ -68,4 +68,4 @@ Capacitor 앱 프로젝트와 이메일·비밀번호 로그인 준비: [앱 전
 
 ## 개발 상태와 협업
 
-제품 v0.1 개발은 현재 일시 중단 상태입니다. [구현·검증 상태](docs/PROJECT_STATUS.md)와 [개발 가이드](docs/PROJECT_GUIDE.md)를 참고하세요. AI의 작업 절차는 [AI 시작 안내](AI_START_HERE.md)에서 관리합니다.
+제품 v0.1 개발은 진행 중입니다. [구현·검증 상태](docs/PROJECT_STATUS.md)와 [개발 가이드](docs/PROJECT_GUIDE.md)를 참고하세요. AI의 작업 절차는 [AI 시작 안내](AI_START_HERE.md)에서 관리합니다.
