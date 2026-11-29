@@ -7,7 +7,7 @@
 - 사용자 지시로 v0.1 개발 일시 중단을 해제하고, main에 없는 원격 브랜치를 머지 커밋으로 넣거나 이미 반영된 것은 삭제했다. force-push·rebase·reset은 하지 않았다.
 - 유지: `cursor/watch-account-snapshot`의 `60bb9cb`(동기화 후 Watch 전송, epoch, relay 재시도)와 `ac781dc` 상태 문서. `AGENTS.md`는 짧은 버전을 유지하고, main에만 있던 중앙 설계 참조는 짧게 남겼다. `PROJECT_STATUS.md`는 main의 실기기 Watch 확인·버그 A/B·9분 루틴과 그 상태 문서를 한 파일로 맞췄다. 당시 「미커밋 12파일」은 `60bb9cb`다.
 - 함께 병합: `cursor/overnight-agenda-carry`(오늘 시간표의 이어지는 활동), `qa/mac-iphone-activity-sync-synthetic`, `docs/ci-security-audit-20261116`. `ci/pr-checks-20261116`는 #63과 같은 패치라 삭제. `codex/compact-project-guide-20261107`는 결제 원장 문서가 main과 같고, 나머지 diff는 더 오래된 가이드라 머지하지 않고 삭제했다.
-- 이미 main의 조상인 나머지 원격 브랜치도 삭제해 main만 남긴다. 실계정·배포 확인은 이 작업에 없다. 다음: P0 Mac↔iPhone 종료 불일치. 합성 테스트를 실기기 해결로 적지 않는다.
+- 이미 main의 조상인 나머지 원격 브랜치도 삭제해 main만 남긴다. 로컬 `npm test` 661 pass / 7 skip, `npm run build` 통과. Pages [46262245533](https://github.com/h3clo/hazeflow/actions/runs/46262245533) success. 실계정·실기기 버그 A는 미검증. 다음: P0 Mac↔iPhone 종료 불일치. 합성 테스트를 실기기 해결로 적지 않는다.
 
 ### 2026-11-12 Cursor · Watch 동기화 실패 경로
 
